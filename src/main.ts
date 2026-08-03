@@ -1,5 +1,5 @@
 import { cats } from "./data/cats";
-import { ALL_CATEGORIES, filterCats } from "./filter";
+import { ALL_CATEGORIES, filterCats, sortCatsByName } from "./filter";
 import { renderCatList } from "./components/catList";
 import { createSearchInput } from "./components/searchInput";
 import { createFilterControl } from "./components/filterControl";
@@ -26,7 +26,7 @@ export function mountApp(root: HTMLElement): void {
   const listEl = root.querySelector<HTMLElement>(".app__list")!;
 
   function update(): void {
-    renderCatList(listEl, filterCats(cats, query, category));
+    renderCatList(listEl, sortCatsByName(filterCats(cats, query, category)));
   }
 
   const searchInput = createSearchInput((value) => {

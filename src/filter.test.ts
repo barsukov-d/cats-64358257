@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterCats } from "./filter";
+import { filterCats, sortCatsByName } from "./filter";
 import type { Cat } from "./types";
 
 const sample: Cat[] = [
@@ -35,5 +35,25 @@ describe("filterCats", () => {
 
   it("returns an empty array when nothing matches", () => {
     expect(filterCats(sample, "нет такого кота", "all")).toEqual([]);
+  });
+});
+
+describe("sortCatsByName", () => {
+  it("sorts cats by name ascending using ru locale", () => {
+    const result = sortCatsByName(sample);
+    expect(result.map((c) => c.name)).toEqual(["Барсик Титан", "Мурзик Молния", "Снежок Призрак"]);
+  });
+
+  it("does not mutate the input array", () => {
+    const copy = [...sample];
+    sortCatsByName(sample);
+    expect(sample).toEqual(copy);
+  });
+
+  it("does not add or remove elements, only reorders them", () => {
+    const filtered = filterCats(sample, "", "all");
+    const sorted = sortCatsByName(filtered);
+    expect(new Set(sorted.map((c) => c.id))).toEqual(new Set(filtered.map((c) => c.id)));
+    expect(sorted).toHaveLength(filtered.length);
   });
 });

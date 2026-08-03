@@ -15,6 +15,36 @@ describe("app", () => {
     expect(root.querySelectorAll(".cat-card").length).toBeGreaterThanOrEqual(6);
   });
 
+  it("renders cats sorted by name ascending by default", () => {
+    const root = setup();
+    const names = Array.from(root.querySelectorAll(".cat-card__name")).map((el) => el.textContent ?? "");
+    const expected = [...names].sort((a, b) => a.localeCompare(b, "ru"));
+    expect(names).toEqual(expected);
+  });
+
+  it("keeps the AND-filtered result sorted by name when searching and filtering by category", () => {
+    const root = setup();
+    const select = root.querySelector<HTMLSelectElement>(".controls__filter")!;
+    const category = cats[0].category;
+
+    select.value = category;
+    select.dispatchEvent(new Event("change"));
+
+    const names = Array.from(root.querySelectorAll(".cat-card__name")).map((el) => el.textContent ?? "");
+    const expectedIds = new Set(cats.filter((cat) => cat.category === category).map((cat) => cat.id));
+    const expectedNames = cats
+      .filter((cat) => expectedIds.has(cat.id))
+      .map((cat) => cat.name)
+      .sort((a, b) => a.localeCompare(b, "ru"));
+
+    expect(names).toEqual(expectedNames);
+  });
+
+  it("only renders the search input and category select in .controls", () => {
+    const root = setup();
+    expect(root.querySelectorAll(".controls > *").length).toBe(2);
+  });
+
   it("filters the list in real time as the user types", () => {
     const root = setup();
     const input = root.querySelector<HTMLInputElement>(".controls__search")!;

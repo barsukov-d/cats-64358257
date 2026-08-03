@@ -16,3 +16,7 @@ export function filterCats(cats: Cat[], query: string, category: string): Cat[] 
     return matchesQuery && matchesCategory;
   });
 }
+
+export function sortCatsByName(cats: Cat[]): Cat[] {
+  return [...cats].sort((a, b) => a.name.localeCompare(b.name, "ru"));
+}
