@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { mountApp } from "./main";
+import { cats } from "./data/cats";
+
+function setup(): HTMLElement {
+  const root = document.createElement("div");
+  document.body.appendChild(root);
+  mountApp(root);
+  return root;
+}
+
+describe("app", () => {
+  it("renders at least 6 cat cards initially", () => {
+    const root = setup();
+    expect(root.querySelectorAll(".cat-card").length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("filters the list in real time as the user types", () => {
+    const root = setup();
+    const input = root.querySelector<HTMLInputElement>(".controls__search")!;
+
+    input.value = "нет такого кота вообще";
+    input.dispatchEvent(new Event("input"));
+
+    expect(root.textContent).toContain("Ничего не найдено");
+  });
+
+  it("narrows the list to the selected category", () => {
+    const root = setup();
+    const select = root.querySelector<HTMLSelectElement>(".controls__filter")!;
+    const category = cats[0].category;
+
+    select.value = category;
+    select.dispatchEvent(new Event("change"));
+
+    const cards = root.querySelectorAll(".cat-card");
+    expect(cards.length).toBe(cats.filter((cat) => cat.category === category).length);
+  });
+
+  it("resetting the filter back to 'all' restores the full list", () => {
+    const root = setup();
+    const select = root.querySelector<HTMLSelectElement>(".controls__filter")!;
+
+    select.value = cats[0].category;
+    select.dispatchEvent(new Event("change"));
+    select.value = "all";
+    select.dispatchEvent(new Event("change"));
+
+    expect(root.querySelectorAll(".cat-card").length).toBe(cats.length);
+  });
+
+  it("combines search text and category filter with AND logic", () => {
+    const root = setup();
+    const input = root.querySelector<HTMLInputElement>(".controls__search")!;
+    const select = root.querySelector<HTMLSelectElement>(".controls__filter")!;
+    const target = cats[0];
+    const otherCategory = cats.find((cat) => cat.category !== target.category)!.category;
+
+    input.value = target.name;
+    input.dispatchEvent(new Event("input"));
+    select.value = target.category;
+    select.dispatchEvent(new Event("change"));
+
+    let names = Array.from(root.querySelectorAll(".cat-card__name")).map((el) => el.textContent);
+    expect(names).toEqual([target.name]);
+
+    select.value = otherCategory;
+    select.dispatchEvent(new Event("change"));
+
+    expect(root.textContent).toContain("Ничего не найдено");
+  });
+});
