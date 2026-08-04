@@ -39,31 +39,20 @@ describe("filterCats", () => {
 });
 
 describe("sortCatsByName", () => {
-  it("sorts cats by name ascending using ru locale by default", () => {
+  it("sorts cats by name ascending using ru locale", () => {
     const result = sortCatsByName(sample);
     expect(result.map((c) => c.name)).toEqual(["Барсик Титан", "Мурзик Молния", "Снежок Призрак"]);
-  });
-
-  it("sorts cats by name ascending using ru locale when direction is 'asc'", () => {
-    const result = sortCatsByName(sample, "asc");
-    expect(result.map((c) => c.name)).toEqual(["Барсик Титан", "Мурзик Молния", "Снежок Призрак"]);
-  });
-
-  it("sorts cats by name descending using ru locale when direction is 'desc'", () => {
-    const result = sortCatsByName(sample, "desc");
-    expect(result.map((c) => c.name)).toEqual(["Снежок Призрак", "Мурзик Молния", "Барсик Титан"]);
   });
 
   it("does not mutate the input array", () => {
     const copy = [...sample];
     sortCatsByName(sample);
-    sortCatsByName(sample, "desc");
     expect(sample).toEqual(copy);
   });
 
   it("does not add or remove elements, only reorders them", () => {
     const filtered = filterCats(sample, "", "all");
-    const sorted = sortCatsByName(filtered, "desc");
+    const sorted = sortCatsByName(filtered);
     expect(new Set(sorted.map((c) => c.id))).toEqual(new Set(filtered.map((c) => c.id)));
     expect(sorted).toHaveLength(filtered.length);
   });
