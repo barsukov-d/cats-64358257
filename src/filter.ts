@@ -17,6 +17,9 @@ export function filterCats(cats: Cat[], query: string, category: string): Cat[] 
   });
 }
 
-export function sortCatsByName(cats: Cat[]): Cat[] {
-  return [...cats].sort((a, b) => a.name.localeCompare(b.name, "ru"));
+export type SortDirection = "asc" | "desc";
+
+export function sortCatsByName(cats: Cat[], direction: SortDirection = "asc"): Cat[] {
+  const factor = direction === "desc" ? -1 : 1;
+  return [...cats].sort((a, b) => factor * a.name.localeCompare(b.name, "ru"));
 }

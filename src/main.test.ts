@@ -40,9 +40,9 @@ describe("app", () => {
     expect(names).toEqual(expectedNames);
   });
 
-  it("only renders the search input and category select in .controls", () => {
+  it("only renders the search input, category select, and sort select in .controls", () => {
     const root = setup();
-    expect(root.querySelectorAll(".controls > *").length).toBe(2);
+    expect(root.querySelectorAll(".controls > *").length).toBe(3);
   });
 
   it("filters the list in real time as the user types", () => {
@@ -77,6 +77,53 @@ describe("app", () => {
     select.dispatchEvent(new Event("change"));
 
     expect(root.querySelectorAll(".cat-card").length).toBe(cats.length);
+  });
+
+  it("sorts descending by name when the sort control is switched to descending", () => {
+    const root = setup();
+    const sortSelect = root.querySelector<HTMLSelectElement>(".controls__sort")!;
+
+    sortSelect.value = "desc";
+    sortSelect.dispatchEvent(new Event("change"));
+
+    const names = Array.from(root.querySelectorAll(".cat-card__name")).map((el) => el.textContent ?? "");
+    const expected = [...names].sort((a, b) => b.localeCompare(a, "ru"));
+    expect(names).toEqual(expected);
+    expect(root.querySelectorAll(".cat-card").length).toBe(cats.length);
+  });
+
+  it("returns to ascending order when the sort control is switched back", () => {
+    const root = setup();
+    const sortSelect = root.querySelector<HTMLSelectElement>(".controls__sort")!;
+
+    sortSelect.value = "desc";
+    sortSelect.dispatchEvent(new Event("change"));
+    sortSelect.value = "asc";
+    sortSelect.dispatchEvent(new Event("change"));
+
+    const names = Array.from(root.querySelectorAll(".cat-card__name")).map((el) => el.textContent ?? "");
+    const expected = [...names].sort((a, b) => a.localeCompare(b, "ru"));
+    expect(names).toEqual(expected);
+  });
+
+  it("applies the selected sort direction to the filtered (search + category) result", () => {
+    const root = setup();
+    const select = root.querySelector<HTMLSelectElement>(".controls__filter")!;
+    const sortSelect = root.querySelector<HTMLSelectElement>(".controls__sort")!;
+    const category = cats[0].category;
+
+    select.value = category;
+    select.dispatchEvent(new Event("change"));
+    sortSelect.value = "desc";
+    sortSelect.dispatchEvent(new Event("change"));
+
+    const names = Array.from(root.querySelectorAll(".cat-card__name")).map((el) => el.textContent ?? "");
+    const expectedNames = cats
+      .filter((cat) => cat.category === category)
+      .map((cat) => cat.name)
+      .sort((a, b) => b.localeCompare(a, "ru"));
+
+    expect(names).toEqual(expectedNames);
   });
 
   it("combines search text and category filter with AND logic", () => {

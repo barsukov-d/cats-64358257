@@ -1,8 +1,9 @@
 import { cats } from "./data/cats";
-import { ALL_CATEGORIES, filterCats, sortCatsByName } from "./filter";
+import { ALL_CATEGORIES, filterCats, sortCatsByName, type SortDirection } from "./filter";
 import { renderCatList } from "./components/catList";
 import { createSearchInput } from "./components/searchInput";
 import { createFilterControl } from "./components/filterControl";
+import { createSortControl } from "./components/sortControl";
 import "./style.css";
 
 function uniqueCategories(list: typeof cats): string[] {
@@ -12,6 +13,7 @@ function uniqueCategories(list: typeof cats): string[] {
 export function mountApp(root: HTMLElement): void {
   let query = "";
   let category = ALL_CATEGORIES;
+  let sortDirection: SortDirection = "asc";
 
   root.innerHTML = `
     <header class="app__header">
@@ -26,7 +28,7 @@ export function mountApp(root: HTMLElement): void {
   const listEl = root.querySelector<HTMLElement>(".app__list")!;
 
   function update(): void {
-    renderCatList(listEl, sortCatsByName(filterCats(cats, query, category)));
+    renderCatList(listEl, sortCatsByName(filterCats(cats, query, category), sortDirection));
   }
 
   const searchInput = createSearchInput((value) => {
@@ -37,8 +39,12 @@ export function mountApp(root: HTMLElement): void {
     category = value;
     update();
   });
+  const sortControl = createSortControl((value) => {
+    sortDirection = value;
+    update();
+  });
 
-  controls.append(searchInput, filterControl);
+  controls.append(searchInput, filterControl, sortControl);
   update();
 }
 
